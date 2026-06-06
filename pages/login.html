@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumio — Entrar</title>
+  <link rel="stylesheet" href="main.css" />
+</head>
+<body>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-card__logo">
+      <h1>Lumio</h1>
+      <p>Assessor financeiro inteligente</p>
+    </div>
+
+    <div class="tabs" id="auth-tabs">
+      <button class="tabs__item tabs__item--active" onclick="switchTab('login')">Entrar</button>
+      <button class="tabs__item" onclick="switchTab('cadastro')">Criar conta</button>
+    </div>
+
+    <div id="msg-erro" style="display:none;background:#fee;color:#c00;padding:0.75rem;border-radius:8px;margin-bottom:1rem;font-size:0.875rem;"></div>
+    <div id="msg-ok" style="display:none;background:#efe;color:#060;padding:0.75rem;border-radius:8px;margin-bottom:1rem;font-size:0.875rem;"></div>
+
+    <form id="form-login">
+      <div class="form-group">
+        <label for="email-login">E-mail</label>
+        <input type="email" id="email-login" placeholder="seu@email.com" required />
+      </div>
+      <div class="form-group">
+        <label for="senha-login">Senha</label>
+        <input type="password" id="senha-login" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="btn btn--primary" style="width:100%;justify-content:center;margin-top:0.5rem;">
+        Entrar
+      </button>
+    </form>
+
+    <form id="form-cadastro" style="display:none;">
+      <div class="form-group">
+        <label for="nome">Nome completo</label>
+        <input type="text" id="nome" placeholder="Seu nome" required />
+      </div>
+      <div class="form-group">
+        <label for="email-cad">E-mail</label>
+        <input type="email" id="email-cad" placeholder="seu@email.com" required />
+      </div>
+      <div class="form-group">
+        <label for="senha-cad">Senha</label>
+        <input type="password" id="senha-cad" placeholder="Mínimo 6 caracteres" required />
+      </div>
+      <button type="submit" class="btn btn--primary" style="width:100%;justify-content:center;margin-top:0.5rem;">
+        Criar conta
+      </button>
+    </form>
+
+  </div>
+</div>
+
+<script>
+  function switchTab(tab) {
+    const tabs = document.querySelectorAll('.tabs__item');
+    const formLogin = document.getElementById('form-login');
+    const formCad = document.getElementById('form-cadastro');
+    document.getElementById('msg-erro').style.display = 'none';
+    document.getElementById('msg-ok').style.display = 'none';
+
+    if (tab === 'login') {
+      tabs[0].classList.add('tabs__item--active');
+      tabs[1].classList.remove('tabs__item--active');
+      formLogin.style.display = '';
+      formCad.style.display = 'none';
+    } else {
+      tabs[1].classList.add('tabs__item--active');
+      tabs[0].classList.remove('tabs__item--active');
+      formLogin.style.display = 'none';
+      formCad.style.display = '';
+    }
+  }
+
+  function mostrarErro(msg) {
+    const el = document.getElementById('msg-erro');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function mostrarOk(msg) {
+    const el = document.getElementById('msg-ok');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  document.getElementById('form-login').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    document.getElementById('msg-erro').style.display = 'none';
+    const email = document.getElementById('email-login').value;
+    const senha = document.getElementById('senha-login').value;
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, senha })
+      });
+      const data = await res.json();
+      if (!res.ok) return mostrarErro(data.erro || 'Erro ao entrar.');
+      localStorage.setItem('lumio_usuario_id', data.id);
+      localStorage.setItem('lumio_usuario_nome', data.nome);
+      window.location.href = 'dashboard.html';
+    } catch {
+      mostrarErro('Erro de conexão com o servidor.');
+    }
+  });
+
+  document.getElementById('form-cadastro').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    document.getElementById('msg-erro').style.display = 'none';
+    const nome = document.getElementById('nome').value;
+    const email = document.getElementById('email-cad').value;
+    const senha = document.getElementById('senha-cad').value;
+
+    try {
+      const res = await fetch('/api/auth/registrar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome, email, senha })
+      });
+      const data = await res.json();
+      if (!res.ok) return mostrarErro(data.erro || 'Erro ao criar conta.');
+      mostrarOk('Conta criada! Fazendo login...');
+      setTimeout(() => {
+        localStorage.setItem('lumio_usuario_id', data.id);
+        localStorage.setItem('lumio_usuario_nome', data.nome);
+        window.location.href = 'dashboard.html';
+      }, 1000);
+    } catch {
+      mostrarErro('Erro de conexão com o servidor.');
+    }
+  });
+</script>
+
+</body>
+</html>

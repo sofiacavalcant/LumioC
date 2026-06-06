@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumio — Assessor</title>
+  <link rel="stylesheet" href="main.css" />
+</head>
+<body>
+
+<div class="page-wrapper">
+
+  <nav class="navbar">
+    <span class="navbar__logo">Lumio</span>
+    <ul class="navbar__links">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="transacoes.html">Transações</a></li>
+      <li><a href="assessor.html" class="active">Assessor</a></li>
+      <li><a href="relatorios.html">Relatórios</a></li>
+    </ul>
+    <div class="navbar__avatar" id="navbar-avatar">?</div>
+  </nav>
+
+  <main class="main-content">
+
+    <div class="page-header">
+      <h2 class="page-header__title">Assessor financeiro</h2>
+    </div>
+
+    <div class="chat-layout">
+
+      <div class="chat-layout__sidebar">
+        <h3>Alertas ativos</h3>
+        <div id="alertas-container">
+          <p style="color:#9B9A94;font-size:0.85rem;">Carregando alertas...</p>
+        </div>
+      </div>
+
+      <div class="chat-layout__main">
+        <div class="chat">
+          <div class="chat__messages" id="chat-messages"></div>
+          <div class="chat__input-row">
+            <input type="text" id="chat-input" placeholder="Pergunte ao seu assessor..." />
+            <button class="btn btn--primary" onclick="enviarMensagem()">Enviar</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="/js/assessor.js"></script>
+
+</body>
+</html>
